@@ -15,6 +15,7 @@ const vendorNames: Record<string, string> = {
 	antitok: 'АнтиТок',
 	hitek: 'HITEK',
 	kedr: 'КЕДР',
+	lespromresurs: 'Леспромресурс',
 	magnetplus: 'МАГНИТ Плюс',
 	opteltreco: 'Оптэлтреко',
 	argut: 'Аргут',
