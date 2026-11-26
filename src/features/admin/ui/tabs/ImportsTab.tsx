@@ -13,6 +13,7 @@ const vendorNames: Record<string, string> = {
 	champion: 'CHAMPION',
 	advanta: 'ADVANTA',
 	antitok: 'АнтиТок',
+	ekomera: 'Экомера',
 	hitek: 'HITEK',
 	kedr: 'КЕДР',
 	lespromresurs: 'Леспромресурс',
