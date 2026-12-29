@@ -1,6 +1,7 @@
 // src/entities/product/ui/ProductCard.tsx
 'use client';
 import Link from 'next/link';
+import { BrandName } from '@/entities/brand/ui/BrandName';
 import clsx from 'clsx';
 import { formatProductPrice } from '@/shared/lib/price';
 import { ImageWithFallback } from '@/shared/ui/image/ImageWithFallback';
@@ -12,6 +13,7 @@ export type ProductCardProps = {
     salesUnit?: string | null;
     currencyCode: string;
     imageUrl?: string;
+    brandId?: string;
     brandName?: string;
     className?: string;
     hrefName?: string;
@@ -26,6 +28,7 @@ export function ProductCard({
                                 salesUnit,
                                 currencyCode,
                                 imageUrl,
+                                brandId,
                                 brandName,
                                 className,
                                 hrefName,
@@ -54,7 +57,7 @@ export function ProductCard({
                 <Link href={to} className="text-inherit hover:text-[var(--primary-blue)]">{name}</Link>
             </h3>
 
-            {brandName && <div className="text-[13px] text-[var(--muted)]">{brandName}</div>}
+            {brandName && <div className="text-[13px] text-[var(--muted)]"><BrandName brandId={brandId} name={brandName} /></div>}
 
             <div className="mt-auto text-lg font-semibold text-[var(--ink)]">
                 {formatProductPrice(price, currencyCode)}{price > 0 && salesUnit && ' / ' + salesUnit}

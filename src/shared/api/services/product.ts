@@ -51,6 +51,7 @@ export type ProductDetail = {
     sku: string;
     price: number;
     currencyCode: string;
+    brand?: { id: string } | null;
     brandName: string | null;
     categories: ProductCategory[];
     images: ProductImage[];

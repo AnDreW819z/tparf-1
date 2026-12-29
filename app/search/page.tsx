@@ -46,6 +46,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             price: product.price,
             currencyCode: product.currencyCode,
             imageUrl: product.images?.find((image) => image.isMain)?.imageUrl ?? product.images?.[0]?.imageUrl,
+            brandId: product.brand?.id,
             brandName: product.brandName,
             isAvailable: product.isAvailable,
             salesUnit: product.salesUnit,

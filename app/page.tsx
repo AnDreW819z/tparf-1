@@ -80,6 +80,7 @@ export default async function Home() {
     }
 
     const [leadNews, ...feed] = news;
+    const leadSummary = leadNews?.content.trim().split(/\r?\n/, 1)[0];
 
     return (
         <div>
@@ -140,7 +141,17 @@ export default async function Home() {
                                     </span>
                                 )}
                             </Link>
-                            <NewsButton url={leadNews.buttonUrl} text={leadNews.buttonText} className="h-auto max-w-full py-2 [overflow-wrap:anywhere] [&_svg]:shrink-0" />
+                            {leadSummary && (
+                                <p className="line-clamp-5 max-w-prose leading-relaxed [overflow-wrap:anywhere] sm:line-clamp-3">
+                                    {leadSummary}
+                                </p>
+                            )}
+                            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                                <NewsButton url={leadNews.buttonUrl} text={leadNews.buttonText} />
+                                <Link href={`/news/${leadNews.id}`} className="py-2 text-sm font-medium hover:underline">
+                                    Читать новость
+                                </Link>
+                            </div>
                         </article>
 
                         <NewsFeedSlider

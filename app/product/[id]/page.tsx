@@ -77,6 +77,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                         orderStep={product.orderStep}
                         salesUnit={product.salesUnit}
                         currencyCode={product.currencyCode}
+                        brandId={product.brand?.id}
                         brandName={product.brandName}
                         cartInfo={finalCartInfo}
                         isAvailable={product.isAvailable}

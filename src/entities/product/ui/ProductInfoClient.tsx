@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
+import { BrandName } from '@/entities/brand/ui/BrandName';
 import { Check, Minus, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -21,6 +22,7 @@ interface ProductInfoClientProps {
     orderStep?: number;
     salesUnit?: string | null;
     currencyCode: string;
+    brandId?: string;
     brandName?: string | null;
     cartInfo: CartInfo;
     user: User | null;
@@ -46,6 +48,7 @@ export function ProductInfoClient({
     salesUnit,
     orderStep = 1,
     currencyCode,
+    brandId,
     brandName,
     cartInfo: initialCartInfo,
     user,
@@ -187,7 +190,7 @@ export function ProductInfoClient({
                         <span>
                             Арт. <span className="font-mono text-[var(--ink)]">{sku || '—'}</span>
                         </span>
-                        {brandName && <span>Производитель: {brandName}</span>}
+                        {brandName && <span>Производитель: <BrandName brandId={brandId} name={brandName} /></span>}
                     </div>
                     <h1 className="m-0 break-words text-[clamp(22px,2.4vw,30px)] font-semibold leading-tight text-[var(--ink)]">
                         {name}

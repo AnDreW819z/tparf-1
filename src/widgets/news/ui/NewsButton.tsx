@@ -15,7 +15,7 @@ export function NewsButton({
     if (!href) return null;
 
     const label = text?.trim() || 'Подробнее';
-    const classes = `button-brand-primary inline-flex h-11 items-center gap-2 px-5 text-sm font-semibold hover:text-white ${className}`;
+    const classes = `button-brand-primary inline-flex max-w-full items-center gap-2 px-5 py-2 text-sm font-semibold [overflow-wrap:anywhere] hover:text-white [&_svg]:shrink-0 ${className}`;
 
     if (/^https?:\/\//i.test(href)) {
         return (

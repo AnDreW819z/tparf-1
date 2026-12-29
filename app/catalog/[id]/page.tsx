@@ -105,6 +105,7 @@ export default async function CategoryByIdPage({ params, searchParams }: Catalog
             price: p.price,
             currencyCode: p.currencyCode,
             imageUrl: p.images?.find((i) => i.isMain)?.imageUrl ?? p.images?.[0]?.imageUrl,
+            brandId: p.brand?.id,
             brandName: p.brandName,
             isAvailable: p.isAvailable,
             salesUnit: p.salesUnit,
@@ -118,7 +119,7 @@ export default async function CategoryByIdPage({ params, searchParams }: Catalog
             <Breadcrumbs crumbs={crumbs} />
 
             <div className="mb-7 mt-2.5 flex flex-wrap items-baseline gap-3">
-                <h1 className="m-0 text-[32px] font-semibold">{node.name}</h1>
+                <h1 className="m-0 text-[clamp(24px,6vw,32px)] font-semibold [overflow-wrap:anywhere]">{node.name}</h1>
             </div>
 
             {!hasProducts ? (
@@ -128,7 +129,7 @@ export default async function CategoryByIdPage({ params, searchParams }: Catalog
                     <p className="text-[var(--muted)]">В этом разделе пока нет категорий.</p>
                 )
             ) : (
-                <div className="grid gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-7">
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-7">
                     <form id={filterFormId} action={basePath} method="get" className="flex flex-wrap items-end gap-2 lg:col-start-2 lg:row-start-1">
                         <label className="flex min-w-0 flex-[1_1_14rem] flex-col gap-1.5 text-sm font-medium">
                             Поиск в разделе
@@ -150,7 +151,7 @@ export default async function CategoryByIdPage({ params, searchParams }: Catalog
                         </button>
                     </form>
 
-                    <aside className="space-y-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+                    <aside className="min-w-0 space-y-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
                         {categoryItems.length > 0 && (
                             <nav aria-label="Подразделы" className="flex max-h-56 flex-col gap-2.5 overflow-y-auto text-sm lg:max-h-[55vh]">
                                 <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">Подразделы</span>
@@ -170,21 +171,33 @@ export default async function CategoryByIdPage({ params, searchParams }: Catalog
                                 </select>
                             </label>
                         )}
-                        <fieldset className="min-w-0 rounded-lg border border-[var(--line)] p-3">
-                            <legend className="px-1 text-sm font-semibold">Цена</legend>
-                            <div className="grid grid-cols-2 gap-2">
-                                <label className="flex min-w-0 flex-col gap-1 text-xs text-[var(--muted)]">
-                                    От
-                                    <input form={filterFormId} name="MinPrice" type="number" min="0" max="999999999999.99" step="0.01" defaultValue={minPriceValue.replace(',', '.')} className={inputClass} />
-                                </label>
-                                <label className="flex min-w-0 flex-col gap-1 text-xs text-[var(--muted)]">
-                                    До
-                                    <input form={filterFormId} name="MaxPrice" type="number" min="0" max="999999999999.99" step="0.01" defaultValue={maxPriceValue.replace(',', '.')} className={inputClass} />
-                                </label>
-                            </div>
-                            {priceError && <p role="alert" className="mt-2 text-xs text-red-700">{priceError}</p>}
-                            <button type="submit" form={filterFormId} className="button-brand-outline mt-2.5 w-full px-3">Применить</button>
-                        </fieldset>
+                        <div className="min-w-0 rounded-lg border border-[var(--line)] p-3">
+                            <fieldset className="min-w-0">
+                                <legend className="mb-2 text-sm font-semibold">Цена</legend>
+                                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
+                                    {[
+                                        { name: 'MinPrice', label: 'От', value: minPriceValue },
+                                        { name: 'MaxPrice', label: 'До', value: maxPriceValue },
+                                    ].map(({ name, label, value }) => (
+                                        <label key={name} className="flex min-w-0 flex-col gap-1 text-xs text-[var(--muted)]">
+                                            {label}
+                                            <input
+                                                form={filterFormId}
+                                                name={name}
+                                                inputMode="decimal"
+                                                pattern="[0-9]{1,12}([.,][0-9]{1,2})?"
+                                                title="От 1 до 12 цифр и до двух знаков после запятой"
+                                                defaultValue={value}
+                                                aria-describedby={priceError ? 'price-error' : undefined}
+                                                className={`${inputClass} w-full tabular-nums`}
+                                            />
+                                        </label>
+                                    ))}
+                                </div>
+                                {priceError && <p id="price-error" role="alert" className="mt-2 text-xs text-red-700">{priceError}</p>}
+                                <button type="submit" form={filterFormId} className="button-brand-outline mt-3 w-full px-3">Применить</button>
+                            </fieldset>
+                        </div>
                     </aside>
 
                     <div className="min-w-0 lg:col-start-2 lg:row-start-2">

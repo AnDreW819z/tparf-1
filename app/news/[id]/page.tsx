@@ -43,7 +43,7 @@ export default async function NewsDetailsPage({ params }: { params: Promise<{ id
 
     return (
         <section style={{ background: 'var(--gray-bg)' }}>
-            <div className="mx-auto w-full max-w-[760px] px-6 pb-20 pt-10">
+            <div className="mx-auto w-full max-w-[760px] px-3 pb-20 pt-6 sm:px-6 sm:pt-10">
                 <Link
                     href="/"
                     className="mb-6 inline-flex items-center gap-1.5 text-[13.5px] transition-colors"
@@ -66,17 +66,19 @@ export default async function NewsDetailsPage({ params }: { params: Promise<{ id
                         </div>
                     )}
 
-                    <div className="p-8 sm:p-9">
-                        <p className="mb-2.5 font-mono text-[12.5px] text-[#999]">
+                    <div className="p-4 sm:p-9">
+                        <p className="mb-2.5 font-mono text-[12.5px] text-[var(--muted)]">
                             {formatDate(newsItem.createdAt)}
                         </p>
 
-                        <h1 className="heading-1 mb-5.5 break-words text-2xl leading-tight">
+                        <h1 className="heading-1 mb-5 text-[clamp(21px,6vw,28px)] leading-tight [overflow-wrap:anywhere]">
                             {newsItem.title}
                         </h1>
 
-                        <div className="max-w-none whitespace-pre-line break-words text-[15px] leading-[1.75] text-[#333]">
-                            {newsItem.content}
+                        <div className="space-y-4 whitespace-pre-line text-base leading-relaxed text-[#333] [overflow-wrap:anywhere]">
+                            {newsItem.content.trim().split(/\r?\n\s*\r?\n/).map((paragraph, index) => (
+                                <p key={index}>{paragraph}</p>
+                            ))}
                         </div>
 
                         <NewsButton url={newsItem.buttonUrl} text={newsItem.buttonText} className="mt-7" />
