@@ -9,6 +9,7 @@ export type ProductCardProps = {
     id: string;
     name: string;
     price: number;
+    salesUnit?: string | null;
     currencyCode: string;
     imageUrl?: string;
     brandName?: string;
@@ -22,6 +23,7 @@ export function ProductCard({
                                 id,
                                 name,
                                 price,
+                                salesUnit,
                                 currencyCode,
                                 imageUrl,
                                 brandName,
@@ -43,7 +45,7 @@ export function ProductCard({
                 />
                 {!isAvailable && (
                     <span className="absolute left-2 top-2 rounded-[3px] bg-white/95 px-2 py-0.5 text-xs font-medium text-[var(--muted)] shadow-sm">
-                        Нет в наличии
+                        Под заказ
                     </span>
                 )}
             </Link>
@@ -55,7 +57,7 @@ export function ProductCard({
             {brandName && <div className="text-[13px] text-[var(--muted)]">{brandName}</div>}
 
             <div className="mt-auto text-lg font-semibold text-[var(--ink)]">
-                {formatProductPrice(price, currencyCode)}
+                {formatProductPrice(price, currencyCode)}{price > 0 && salesUnit && ' / ' + salesUnit}
             </div>
         </article>
     );

@@ -7,6 +7,9 @@ interface OneClickBuyModalProps {
     isOpen: boolean;
     onClose: () => void;
     productName: string;
+    orderStep?: number;
+    initialQuantity?: number;
+    unit?: string;
     onOneClickBuy: (quantity: number) => void;
     loading: boolean;
     title?: string;
@@ -17,12 +20,15 @@ export function OneClickBuyModal({
     isOpen,
     onClose,
     productName,
+    orderStep = 1,
+    initialQuantity = orderStep,
+    unit = 'шт.',
     onOneClickBuy,
     loading,
     title = 'Купить в 1 клик',
     submitLabel = 'Купить в 1 клик',
 }: OneClickBuyModalProps) {
-    const [quantity, setQuantity] = useState('1');
+    const [quantity, setQuantity] = useState(String(initialQuantity));
     const inputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -31,29 +37,28 @@ export function OneClickBuyModal({
             inputRef.current.select();
         }
         if (isOpen) {
-            setQuantity('1');
+            setQuantity(String(initialQuantity));
         }
-    }, [isOpen]);
+    }, [isOpen, initialQuantity]);
 
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
-        const numQuantity = Number.parseInt(quantity, 10);
-        if (numQuantity > 0) {
+        const numQuantity = Number(quantity);
+        if (Number.isSafeInteger(numQuantity) && numQuantity > 0 && numQuantity % orderStep === 0) {
             onOneClickBuy(numQuantity);
         }
     };
 
-    const increment = () => setQuantity((prev) => (Number.parseInt(prev, 10) + 1).toString());
+    const increment = () => setQuantity((prev) => ((Math.floor(Number(prev) / orderStep) + 1) * orderStep).toString());
 
     const decrement = () => {
-        const current = Number.parseInt(quantity, 10);
-        if (current > 1) {
-            setQuantity((current - 1).toString());
+        const current = Number(quantity);
+        if (current > orderStep) {
+            setQuantity(String((Math.ceil(current / orderStep) - 1) * orderStep));
         }
     };
 
     const handleKeyDown = (event: React.KeyboardEvent) => {
-        if (event.key === 'Enter') handleSubmit(event as unknown as React.FormEvent);
         if (event.key === 'Escape') onClose();
     };
 
@@ -85,6 +90,7 @@ export function OneClickBuyModal({
 
                 <form onSubmit={handleSubmit} className="p-6">
                     <div className="space-y-6">
+                        <p className="text-center text-sm">Количество, {unit} · шаг {orderStep}</p>
                         <div className="flex items-center justify-center">
                             <button
                                 type="button"
@@ -97,7 +103,10 @@ export function OneClickBuyModal({
                             <input
                                 ref={inputRef}
                                 type="number"
-                                min="1"
+                                min={orderStep}
+                                step={orderStep}
+                                required
+                                aria-label="Количество"
                                 value={quantity}
                                 onChange={(event) => setQuantity(event.target.value)}
                                 onKeyDown={handleKeyDown}

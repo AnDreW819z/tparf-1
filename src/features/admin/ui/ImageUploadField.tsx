@@ -10,6 +10,7 @@ type ImageUploadFieldProps = {
 	label: string;
 	value: string;
 	onChange: (value: string) => void;
+	onUploadingChange?: (uploading: boolean) => void;
 	hint?: string;
 	disabled?: boolean;
 };
@@ -22,6 +23,7 @@ export function ImageUploadField({
 	label,
 	value,
 	onChange,
+	onUploadingChange,
 	hint = 'Можно вставить ссылку или загрузить файл',
 	disabled = false,
 }: ImageUploadFieldProps) {
@@ -44,6 +46,7 @@ export function ImageUploadField({
 		}
 
 		setUploading(true);
+		onUploadingChange?.(true);
 		try {
 			const formData = new FormData();
 			formData.append('file', file);
@@ -54,6 +57,7 @@ export function ImageUploadField({
 			toast.error('Не удалось загрузить изображение');
 		} finally {
 			setUploading(false);
+			onUploadingChange?.(false);
 		}
 	}
 
@@ -65,7 +69,7 @@ export function ImageUploadField({
 					placeholder="https://… или /uploads/…"
 					value={value}
 					onChange={(event) => onChange(event.target.value)}
-					disabled={disabled}
+					disabled={disabled || uploading}
 				/>
 				<input
 					ref={fileInputRef}

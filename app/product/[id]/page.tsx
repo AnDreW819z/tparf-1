@@ -61,7 +61,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     const images = product.images ?? [];
 
     return (
-        <section className="w-full px-7 pb-20 pt-7">
+        <section className="mx-auto w-full max-w-[1106px] px-4 pb-20 pt-7 sm:px-7">
             <Breadcrumbs crumbs={crumbs} className="mb-5" />
 
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
@@ -74,6 +74,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                         name={product.name}
                         sku={product.sku}
                         price={product.price}
+                        orderStep={product.orderStep}
+                        salesUnit={product.salesUnit}
                         currencyCode={product.currencyCode}
                         brandName={product.brandName}
                         cartInfo={finalCartInfo}

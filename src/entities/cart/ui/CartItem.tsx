@@ -24,6 +24,8 @@ function getErrorMessage(error: unknown) {
 }
 
 export default function CartItem({ item }: Props) {
+    const step = item.orderStep ?? 1;
+    const unit = item.salesUnit || 'шт.';
     const [quantity, setQuantity] = useState(item.quantity);
     const [loading, setLoading] = useState(false);
     const [showQuickModal, setShowQuickModal] = useState(false);
@@ -85,18 +87,18 @@ export default function CartItem({ item }: Props) {
                         {item.productName}
                     </Link>
                     <span className="text-[13px] text-[var(--muted)]">
-                        {[item.brandName, isRequestItem ? 'цена по запросу' : `${formatProductPrice(item.unitPrice, item.currencyCode)} / шт.`]
+                        {[item.brandName, isRequestItem ? 'цена по запросу' : `${formatProductPrice(item.unitPrice, item.currencyCode)} / ${unit}`]
                             .filter(Boolean)
                             .join(' · ')}
                     </span>
                 </div>
             </div>
 
-            <div className="flex w-[132px] flex-none items-center">
+            <div className="flex min-w-[132px] flex-none items-center">
                 <div role="group" aria-label="Количество" className="flex h-11 items-center rounded border border-[#C9D0D8]">
                     <button
                         type="button"
-                        onClick={() => void handleQuantityChange(quantity - 1)}
+                        onClick={() => void handleQuantityChange(quantity - step)}
                         className={stepBtn}
                         disabled={loading}
                         aria-label="Уменьшить количество"
@@ -107,15 +109,15 @@ export default function CartItem({ item }: Props) {
                         type="button"
                         onClick={() => setShowQuickModal(true)}
                         disabled={loading}
-                        className="min-w-8 text-center font-mono font-medium underline-offset-4 hover:underline"
+                        className="min-w-8 whitespace-nowrap text-center font-mono font-medium underline-offset-4 hover:underline"
                         aria-label={`Количество: ${quantity}. Нажмите, чтобы ввести число`}
                         title="Ввести количество"
                     >
-                        {quantity}
+                        {quantity} {unit}
                     </button>
                     <button
                         type="button"
-                        onClick={() => void handleQuantityChange(quantity + 1)}
+                        onClick={() => void handleQuantityChange(quantity + step)}
                         className={stepBtn}
                         disabled={loading}
                         aria-label="Увеличить количество"
@@ -125,7 +127,7 @@ export default function CartItem({ item }: Props) {
                 </div>
             </div>
 
-            <span className="w-[110px] flex-none whitespace-nowrap text-right font-semibold">{totalLabel}</span>
+            <span className="min-w-[110px] flex-none whitespace-nowrap text-right font-semibold">{totalLabel}</span>
 
             <CartItemDeleteButton productId={item.productId} />
 
@@ -133,6 +135,8 @@ export default function CartItem({ item }: Props) {
                 isOpen={showQuickModal}
                 onClose={() => setShowQuickModal(false)}
                 currentQuantity={quantity}
+                orderStep={step}
+                unit={unit}
                 onQuantityChange={handleQuickQuantity}
                 loading={loading}
             />

@@ -1,127 +1,71 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ExternalLink, ImageIcon } from 'lucide-react';
+import { ArrowRight, ExternalLink, LayoutGrid } from 'lucide-react';
 
-export type CategoryOverviewItem = {
+type CategoryOverviewItem = {
     id: string;
     name: string;
-    imageUrl: string | null;
-    /** Внешняя ссылка: категория ведёт на другой сайт (в новой вкладке). */
+    logoUrl: string | null;
     externalUrl?: string | null;
-    children: { id: string; name: string }[];
-    /** Всего подразделов — если больше, чем передано в children, показываем «Ещё N». */
-    childrenCount?: number;
-    /** Товаров в разделе вместе с подразделами. */
     productCount?: number;
 };
 
-const VISIBLE_CHILDREN = 4;
+const productPlural = new Intl.PluralRules('ru-RU');
+const productLabels: Partial<Record<Intl.LDMLPluralRule, string>> = { one: 'товар', few: 'товара' };
+const tileClass =
+    'group flex h-full min-w-0 flex-col gap-2.5 rounded-xl border border-[var(--line)] bg-white p-2.5 transition-colors hover:border-[var(--primary-blue)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-blue)] sm:gap-3 sm:p-3';
 
-function plural(n: number, one: string, few: string, many: string) {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return one;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-    return many;
-}
-
-/**
- * Название подраздела из фида поставщика бывает КАПСОМ («ГОЛОВКИ ТОРЦЕВЫЕ И ПРИНАДЛЕЖНОСТИ»).
- * Кириллицу целиком заглавными показываем с заглавной буквы; латинские аббревиатуры (DMR, LED) не трогаем.
- */
-export function displayCategoryName(name: string) {
-    const letters = name.match(/\p{L}/gu) ?? [];
-    const isShoutingCyrillic =
-        letters.length > 3 && /\p{Script=Cyrillic}/u.test(name) && letters.every((ch) => ch === ch.toUpperCase());
-    if (!isShoutingCyrillic) return name;
-    const lower = name.toLocaleLowerCase('ru-RU');
-    return lower.charAt(0).toLocaleUpperCase('ru-RU') + lower.slice(1);
-}
-
-/** Сетка карточек разделов: главная и корень каталога. Карточка кликабельна целиком. */
 export function CategoryOverviewGrid({ items }: { items: CategoryOverviewItem[] }) {
     return (
-        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))] sm:gap-5">
+        <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:gap-5 lg:grid-cols-3 2xl:grid-cols-4">
             {items.map((category) => {
-                const external = Boolean(category.externalUrl);
-                const href = category.externalUrl || `/catalog/${category.id}`;
-                const shownChildren = category.children.slice(0, VISIBLE_CHILDREN);
-                const totalChildren = Math.max(category.childrenCount ?? 0, category.children.length);
-                const moreChildren = totalChildren - shownChildren.length;
+                const DirectionIcon = category.externalUrl ? ExternalLink : ArrowRight;
+                const productCount = category.productCount ?? 0;
+                const subtitle = category.externalUrl
+                    ? 'Сайт партнёра'
+                    : productCount > 0
+                        ? `${productCount.toLocaleString('ru-RU')} ${productLabels[productPlural.select(productCount)] ?? 'товаров'}`
+                        : null;
+                const tile = (
+                    <>
+                        <div className="placeholder-media relative grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-lg">
+                            {category.logoUrl ? (
+                                <Image
+                                    src={category.logoUrl}
+                                    alt=""
+                                    fill
+                                    className="photo-blend object-contain p-3 sm:p-5"
+                                    sizes="(min-width: 1536px) 325px, (min-width: 1024px) 30vw, 44vw"
+                                />
+                            ) : (
+                                <LayoutGrid className="h-7 w-7 text-[var(--muted)] sm:h-8 sm:w-8" strokeWidth={1.5} aria-hidden="true" />
+                            )}
+                        </div>
+                        <div className="flex flex-1 items-start justify-between gap-1.5 px-0.5 pb-1 sm:gap-3 sm:px-1">
+                            <div className="min-w-0">
+                                <span className="block text-sm font-semibold leading-snug text-[var(--ink)] [overflow-wrap:anywhere] group-hover:text-[var(--primary-blue)] sm:text-lg">
+                                    {category.name}
+                                </span>
+                                {subtitle && <span className="mt-1 block text-xs text-[var(--muted)] sm:text-sm">{subtitle}</span>}
+                            </div>
+                            <DirectionIcon className="mt-0.5 h-3.5 w-3.5 flex-none text-[var(--primary-blue)] sm:h-4 sm:w-4" aria-hidden="true" />
+                        </div>
+                    </>
+                );
 
                 return (
-                    <article
-                        key={category.id}
-                        className="group relative flex items-start gap-5 rounded-lg border border-[var(--line)] bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[var(--primary-blue)] hover:shadow-[0_8px_24px_rgba(0,45,114,0.10)] sm:p-6"
-                    >
-                        <div className="relative flex h-[104px] w-[104px] flex-none items-center justify-center overflow-hidden rounded-md bg-[#F0F3F7] text-[#8A95A5]">
-                            {category.imageUrl ? (
-                                <Image src={category.imageUrl} alt="" fill className="photo-blend object-contain p-2.5" sizes="104px" />
-                            ) : (
-                                <ImageIcon className="h-8 w-8" aria-hidden="true" />
-                            )}
-                        </div>
-
-                        <div className="flex min-w-0 flex-1 flex-col gap-2">
-                            <h3 className="m-0 text-[17px] font-semibold leading-snug text-[var(--ink)]">
-                                {/* Растянутая ссылка: ::after накрывает всю карточку, подразделы лежат поверх неё. */}
-                                {external ? (
-                                    <a
-                                        href={href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1.5 text-inherit after:absolute after:inset-0 after:rounded-lg after:content-[''] group-hover:text-[var(--primary-blue)]"
-                                    >
-                                        {category.name}
-                                        <ExternalLink className="h-4 w-4 flex-none text-[var(--muted)]" aria-label="откроется в новой вкладке" />
-                                    </a>
-                                ) : (
-                                    <Link
-                                        href={href}
-                                        className="text-inherit after:absolute after:inset-0 after:rounded-lg after:content-[''] group-hover:text-[var(--primary-blue)]"
-                                    >
-                                        {category.name}
-                                    </Link>
-                                )}
-                            </h3>
-
-                            {external ? (
-                                <span className="text-[13px] text-[var(--muted)]">Сайт партнёра</span>
-                            ) : (
-                                category.productCount !== undefined &&
-                                category.productCount > 0 && (
-                                    <span className="text-[13px] text-[var(--muted)]">
-                                        {category.productCount.toLocaleString('ru-RU')}{' '}
-                                        {plural(category.productCount, 'товар', 'товара', 'товаров')}
-                                    </span>
-                                )
-                            )}
-
-                            {shownChildren.length > 0 && (
-                                <ul className="relative z-10 m-0 mt-1 flex list-none flex-col gap-1.5 p-0 text-sm">
-                                    {shownChildren.map((child) => (
-                                        <li key={child.id}>
-                                            <Link href={`/catalog/${child.id}`} className="text-[#3D4757] hover:text-[var(--primary-blue)] hover:underline">
-                                                {displayCategoryName(child.name)}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-
-                            {moreChildren > 0 && (
-                                <Link
-                                    href={href}
-                                    className="relative z-10 mt-0.5 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-[var(--blue-accent)] hover:text-[var(--primary-blue)]"
-                                >
-                                    Ещё {moreChildren} {plural(moreChildren, 'раздел', 'раздела', 'разделов')}
-                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                </Link>
-                            )}
-                        </div>
-                    </article>
+                    <li key={category.id} className="min-w-0">
+                        {category.externalUrl ? (
+                            <a href={category.externalUrl} target="_blank" rel="noopener noreferrer" className={tileClass}>
+                                {tile}
+                                <span className="sr-only">Откроется в новой вкладке</span>
+                            </a>
+                        ) : (
+                            <Link href={`/catalog/${category.id}`} className={tileClass}>{tile}</Link>
+                        )}
+                    </li>
                 );
             })}
-        </div>
+        </ul>
     );
 }

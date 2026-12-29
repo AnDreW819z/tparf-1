@@ -19,7 +19,6 @@ export default function CartSummary({ items, companyName, inn }: Props) {
     const totalLabel = formatCartTotal(items);
     const hasRequestItems = hasRequestPriceItems(items);
     const knownTotal = calculateKnownTotal(items);
-    const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
     const currencyCode = items.find((item) => item.currencyCode)?.currencyCode ?? 'RUB';
     // Цены в каталоге указаны с НДС 22%: выделяем налог из суммы
     const vat = Math.round(((knownTotal * 22) / 122) * 100) / 100;
@@ -44,8 +43,8 @@ export default function CartSummary({ items, companyName, inn }: Props) {
 
             <dl className="m-0 flex flex-col gap-2.5 text-[15px]">
                 <div className="flex justify-between gap-3">
-                    <dt className="text-[var(--muted)]">Товаров</dt>
-                    <dd className="m-0">{itemCount} шт.</dd>
+                    <dt className="text-[var(--muted)]">Позиций</dt>
+                    <dd className="m-0">{items.length}</dd>
                 </div>
                 {knownTotal > 0 && (
                     <div className="flex justify-between gap-3">

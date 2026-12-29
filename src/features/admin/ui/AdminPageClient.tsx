@@ -15,8 +15,8 @@ import { ImportsTab } from './tabs/ImportsTab';
 import { AdminPanelProvider, useAdminPanelState } from './useAdminPanelState';
 import { Btn } from './kit';
 
-export function AdminPageClient({ user }: { user: AuthenticatedUser }) {
-	const state = useAdminPanelState(user);
+export function AdminPageClient({ user, initialTab, initialProductId }: { user: AuthenticatedUser; initialTab?: string; initialProductId?: string }) {
+	const state = useAdminPanelState(user, initialTab, initialProductId);
 	const { admin, activeTab, setActiveTab, initializing, notice, setNotice, tabs, initialize } = state;
 
 	if (initializing) {
@@ -31,10 +31,10 @@ export function AdminPageClient({ user }: { user: AuthenticatedUser }) {
 
 	return (
 		<AdminPanelProvider value={state}>
-			<section className="px-7 pb-16 pt-6">
+			<section className="px-3 pb-16 pt-6 sm:px-7">
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-						<h1 className="m-0 text-2xl font-semibold">Панель администратора</h1>
+						<h1 className="m-0 text-2xl font-semibold">{admin ? 'Панель администратора' : 'Управление брендом'}</h1>
 						<span className="rounded-[3px] bg-[#EAF0F8] px-2 py-0.5 text-xs font-semibold text-[var(--primary-blue)]">
 							{admin ? 'Администратор' : 'Владелец бренда'}
 						</span>
@@ -48,7 +48,7 @@ export function AdminPageClient({ user }: { user: AuthenticatedUser }) {
 				<nav
 					aria-label="Разделы админ-панели"
 					role="tablist"
-					className="-mx-1 mt-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[var(--line)] px-1"
+					className="mt-4 flex flex-wrap gap-1 border-b border-[var(--line)]"
 				>
 					{tabs.map((tab) => {
 						const active = activeTab === tab.key;
@@ -64,13 +64,13 @@ export function AdminPageClient({ user }: { user: AuthenticatedUser }) {
 									setNotice(null);
 								}}
 								className={[
-									'-mb-px inline-flex h-11 shrink-0 items-center border-b-2 px-3 text-sm transition',
+									'-mb-px inline-flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-2 text-sm sm:px-3 transition',
 									active
 										? 'border-[var(--primary-blue)] font-medium text-[var(--ink)]'
 										: 'border-transparent text-[var(--muted)] hover:text-[var(--ink)]',
 								].join(' ')}
 							>
-								{tab.label}
+								<span aria-hidden="true">{tab.icon}</span>{tab.label}
 							</button>
 						);
 					})}

@@ -16,6 +16,8 @@ export type CartItemType = {
     quantity: number;
     price: number;
     unitPrice: number;
+    salesUnit?: string | null;
+    orderStep?: number;
     totalPrice: number;
     currencyCode: string;
     brandId: string | null;

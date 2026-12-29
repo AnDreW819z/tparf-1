@@ -123,9 +123,11 @@ import {
  * Всё состояние и действия админ-панели. Вынесено из AdminPageClient,
  * чтобы вкладки жили в отдельных файлах и брали нужное через useAdminPanel().
  */
-export function useAdminPanelState(user: AuthenticatedUser) {
+export function useAdminPanelState(user: AuthenticatedUser, initialTab?: string, initialProductId?: string) {
 	const admin = isAdministrator(user);
-	const [activeTab, setActiveTab] = useState<AdminTab>(admin ? 'dashboard' : 'products');
+	const [activeTab, setActiveTab] = useState<AdminTab>(
+		!admin || initialTab === 'products' ? 'products' : initialTab === 'categories' ? 'categories' : 'dashboard',
+	);
 	const [initializing, setInitializing] = useState(true);
 	const [busyAction, setBusyAction] = useState<string | null>(null);
 	const [notice, setNotice] = useState<Notice>(null);
@@ -155,7 +157,7 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 		page: 1,
 		pageSize: 20,
 		searchQuery: '',
-		brandIds: admin ? [] : user.brandIds,
+		brandIds: [],
 		categoryIds: [],
 	});
 
@@ -282,9 +284,14 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 	}
 
 	async function loadProducts(filters = productFilters) {
+		const owned = filters.brandIds?.filter((id) => user.brandIds.includes(id));
+		if (!admin && !user.brandIds.length) {
+			setProductsPage(null);
+			return;
+		}
 		const mergedFilters = {
 			...filters,
-			brandIds: admin ? filters.brandIds : user.brandIds,
+			brandIds: admin ? filters.brandIds : owned?.length ? owned : user.brandIds,
 		};
 		const page = await getProducts(mergedFilters);
 		setProductsPage(page);
@@ -292,6 +299,7 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 
 	async function loadProductDetails(productId: string) {
 		const detail = await getProduct(productId);
+		if (!admin && !user.brandIds.includes(detail.brand.id)) throw new Error('Нет доступа к этому товару.');
 		setProductDetails((current) => ({ ...current, [productId]: detail }));
 		setSelectedProductId(productId);
 		setProductCategoryDraftId('');
@@ -311,6 +319,8 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 			price: detail.price,
 			currencyId: detail.currency.id,
 			stockQuantity: detail.stockQuantity,
+			orderStep: detail.orderStep ?? 1,
+			salesUnit: detail.salesUnit ?? null,
 			isActive: detail.isActive,
 			categoryIds: detail.categories.map((category) => category.id),
 		});
@@ -368,7 +378,7 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 		setImportStatus(status);
 	}
 
-	async function initialize() {
+	async function initialize(openProductId?: string) {
 		setInitializing(true);
 		try {
 			const jobs: Promise<void>[] = [
@@ -390,6 +400,7 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 			}
 
 			await Promise.all(jobs);
+			if (openProductId) await loadProductDetails(openProductId);
 		} catch (error) {
 			setNotice({ type: 'error', text: getErrorMessage(error) });
 		} finally {
@@ -398,7 +409,7 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 	}
 
 	useEffect(() => {
-		void initialize();
+		void initialize(initialProductId);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
@@ -537,6 +548,7 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 					await persistPendingProductData(saved.id);
 				}
 
+				setSelectedProductIds([]);
 				await loadProducts();
 				await loadProductDetails(saved.id);
 			},
@@ -550,6 +562,7 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 			'delete-product',
 			async () => {
 				await deleteProduct(productId);
+				setSelectedProductIds((ids) => ids.filter((id) => id !== productId));
 				await loadProducts();
 				if (selectedProductId === productId) resetProductEditor();
 			},
@@ -559,12 +572,13 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 
 	async function handleBulkProducts(operation: 'activate' | 'deactivate' | 'delete-all') {
 		if (!admin) return;
+		if (operation === 'delete-all' && !window.confirm('Удалить все товары каталога? Это действие необратимо.')) return;
 		await runAction(
 			`bulk-products-${operation}`,
 			async () => {
 				if (operation === 'delete-all') {
-					if (!window.confirm('Удалить все товары?')) return;
 					await deleteAllProducts();
+					resetProductEditor();
 				} else if (selectedProductIds.length > 0) {
 					await bulkProductStatus(selectedProductIds, operation);
 				}
@@ -686,6 +700,7 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 	}
 
 	async function handleSaveBrand() {
+		if (!admin && !editingBrandId) return;
 		await runAction(
 			'save-brand',
 			async () => {
@@ -815,6 +830,8 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 			'delete-category',
 			async () => {
 				await deleteCategory(categoryId);
+				setSelectedCategoryIds((ids) => ids.filter((id) => id !== categoryId));
+				if (editingCategoryId === categoryId || categoryParentChain.includes(categoryId)) resetCategoryEditor();
 				await loadCategoriesData();
 			},
 			'Категория удалена.',
@@ -823,14 +840,18 @@ export function useAdminPanelState(user: AuthenticatedUser) {
 
 	async function handleBulkCategories(operation: 'activate' | 'deactivate' | 'delete-all') {
 		if (!admin) return;
+		if (operation === 'delete-all' && !window.confirm('Удалить все категории каталога? Это действие необратимо.')) return;
 		await runAction(
 			`bulk-categories-${operation}`,
 			async () => {
 				if (operation === 'delete-all') {
-					if (!window.confirm('Удалить все категории?')) return;
 					await deleteAllCategories();
+					resetCategoryEditor();
 				} else if (selectedCategoryIds.length > 0) {
 					await bulkCategoryStatus(selectedCategoryIds, operation);
+					if (editingCategoryId && selectedCategoryIds.includes(editingCategoryId)) {
+						setCategoryForm((form) => ({ ...form, isActive: operation === 'activate' }));
+					}
 				}
 
 				setSelectedCategoryIds([]);

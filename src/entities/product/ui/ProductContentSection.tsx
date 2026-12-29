@@ -144,7 +144,7 @@ function splitDescriptionBlock(block: ProductDescription): ProductDescriptionSec
                       {
                           id: `${block.id}-text-${index}`,
                           kind: 'text' as const,
-                          title: 'Описание',
+                          title: block.type === 1 ? 'Краткое описание' : 'Описание',
                           content: text,
                           sortOrder,
                       },
@@ -266,7 +266,7 @@ export function ProductContentSection({
         }
 
         // Комплектация и прочие технические разделы — шторкой, раскрываются по желанию.
-        if (section.title !== 'Описание') {
+        if (section.title !== 'Описание' && section.title !== 'Краткое описание') {
             return (
                 <CollapsibleCard
                     key={section.id}

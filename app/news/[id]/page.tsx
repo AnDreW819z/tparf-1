@@ -9,6 +9,7 @@ export const revalidate = 300;
 
 function formatDate(value: string) {
     return new Intl.DateTimeFormat('ru-RU', {
+        timeZone: 'Europe/Moscow',
         dateStyle: 'long',
     }).format(new Date(value));
 }

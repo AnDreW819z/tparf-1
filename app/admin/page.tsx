@@ -7,7 +7,9 @@ export const metadata = {
 	title: 'Админ-панель',
 };
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: {
+	searchParams: Promise<{ tab?: string; productId?: string }>;
+}) {
 	const user = await getUserFromCookie();
 
 	if (!user) {
@@ -18,5 +20,8 @@ export default async function AdminPage() {
 		redirect('/');
 	}
 
-	return <AdminPageClient user={user} />;
+	const { tab, productId } = await searchParams;
+	const initialProductId = tab === 'products' && typeof productId === 'string' &&
+		/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(productId) ? productId : undefined;
+	return <AdminPageClient user={user} initialTab={tab} initialProductId={initialProductId} />;
 }

@@ -52,6 +52,8 @@ export type ProductItem = {
     descriptions: unknown[];
     characteristics: Record<string, unknown>;
     stockQuantity: number;
+    salesUnit?: string | null;
+    orderStep?: number;
     isActive: boolean;
     /** В наличии по фиду поставщика; false — «Нет в наличии». */
     isAvailable?: boolean;
@@ -63,6 +65,7 @@ export type ProductsResponse = {
     totalCount: number;
     page: number;
     pageSize: number;
+    brands?: { id: string; name: string }[];
 };
 
 export type ProductFilterParams = {

@@ -1,6 +1,7 @@
 'use client';
 
-import { formatDate, formatMoney, orderStatusOptions } from '../shared';
+import { formatProductPrice } from '@/shared/lib/price';
+import { formatDate, orderStatusOptions } from '../shared';
 import { useAdminPanel } from '../useAdminPanelState';
 import {
 	Btn,
@@ -98,7 +99,7 @@ export function OrdersTab() {
 										<div className="truncate font-mono text-[13px] font-medium text-[var(--ink)]">{order.orderNumber}</div>
 										<div className="truncate text-[13px] text-[var(--muted)]">{order.customerEmail || 'Email не указан'}</div>
 									</td>
-									<td className={`${tdClass} text-right font-mono text-[13px]`}>{formatMoney(order.totalAmount)}</td>
+									<td className={`${tdClass} text-right font-mono text-[13px]`}>{formatProductPrice(order.totalAmount)}</td>
 									<td className={tdClass}>
 										<StatusPill status={order.status} />
 									</td>
@@ -121,7 +122,7 @@ export function OrdersTab() {
 									['Покупатель', selectedOrder.customerEmail || 'Не указан'],
 									['Создан', formatDate(selectedOrder.createdAt)],
 									['Изменён', formatDate(selectedOrder.updatedAt)],
-									['Сумма', <b key="sum" className="font-mono">{formatMoney(selectedOrder.totalAmount)}</b>],
+									['Сумма', <b key="sum" className="font-mono">{formatProductPrice(selectedOrder.totalAmount)}</b>],
 								]}
 							/>
 
@@ -133,9 +134,9 @@ export function OrdersTab() {
 											<div className="line-clamp-2 text-[var(--ink)]">{item.productName}</div>
 											<div className="mt-0.5 flex justify-between gap-3 text-[13px] text-[var(--muted)]">
 												<span>
-													{item.quantity} шт. × {formatMoney(item.unitPrice, item.currencyCode)}
+													{item.quantity} {item.salesUnit || 'шт.'} × {formatProductPrice(item.unitPrice, item.currencyCode)}
 												</span>
-												<span className="font-mono text-[var(--ink)]">{formatMoney(item.totalPrice, item.currencyCode)}</span>
+												<span className="font-mono text-[var(--ink)]">{formatProductPrice(item.totalPrice, item.currencyCode)}</span>
 											</div>
 										</li>
 									))}

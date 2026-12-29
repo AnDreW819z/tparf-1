@@ -146,7 +146,7 @@ export function ProductCharacteristics({
                                         rel="noreferrer"
                                         className="break-all text-[var(--blue-accent)] hover:text-[var(--primary-blue)]"
                                     >
-                                        {item.value}
+                                        {['Паспорт изделия', 'Инструкция по применению'].includes(item.name) ? 'Открыть документ ↗' : item.value}
                                     </a>
                                 ) : (
                                     <span className="break-words [overflow-wrap:anywhere]">{displayValue}</span>

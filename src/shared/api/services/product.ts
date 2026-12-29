@@ -58,6 +58,8 @@ export type ProductDetail = {
     characteristics: Record<string, unknown>;
     characteristicItems?: ProductCharacteristic[];
     stockQuantity: number;
+    salesUnit?: string | null;
+    orderStep?: number;
     isActive: boolean;
     /** В наличии по фиду поставщика; false — «Нет в наличии». */
     isAvailable?: boolean;

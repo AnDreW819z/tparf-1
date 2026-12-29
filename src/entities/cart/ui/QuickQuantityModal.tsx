@@ -7,6 +7,8 @@ interface QuickQuantityModalProps {
     isOpen: boolean;
     onClose: () => void;
     currentQuantity: number;
+    orderStep?: number;
+    unit?: string;
     onQuantityChange: (quantity: number) => void;
     loading: boolean;
 }
@@ -15,6 +17,8 @@ export function QuickQuantityModal({
     isOpen,
     onClose,
     currentQuantity,
+    orderStep = 1,
+    unit = 'шт.',
     onQuantityChange,
     loading,
 }: QuickQuantityModalProps) {
@@ -30,9 +34,9 @@ export function QuickQuantityModal({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const numValue = Number.parseInt(inputValue, 10);
+        const numValue = Number(inputValue);
 
-        if (Number.isNaN(numValue) || numValue < 1) {
+        if (!Number.isSafeInteger(numValue) || numValue < orderStep || numValue % orderStep !== 0) {
             setIsValid(false);
             return;
         }
@@ -73,10 +77,12 @@ export function QuickQuantityModal({
                 <form onSubmit={handleSubmit} className="p-6">
                     <div className="space-y-4">
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700">Введите количество</label>
+                            <label className="mb-2 block text-sm font-medium text-gray-700">Введите количество, {unit} · шаг {orderStep}</label>
                             <input
                                 type="number"
-                                min="1"
+                                min={orderStep}
+                                step={orderStep}
+                                required
                                 value={inputValue}
                                 onChange={(e) => {
                                     setInputValue(e.target.value);
@@ -89,7 +95,7 @@ export function QuickQuantityModal({
                                 disabled={loading}
                                 autoFocus
                             />
-                            {!isValid && <p className="mt-1 text-sm text-red-600">Введите число больше 0</p>}
+                            {!isValid && <p className="mt-1 text-sm text-red-600">Введите положительное число, кратное {orderStep}</p>}
                         </div>
 
                         <div className="flex gap-3 pt-2">

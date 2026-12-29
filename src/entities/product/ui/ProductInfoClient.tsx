@@ -18,6 +18,8 @@ interface ProductInfoClientProps {
     name: string;
     sku: string;
     price: number;
+    orderStep?: number;
+    salesUnit?: string | null;
     currencyCode: string;
     brandName?: string | null;
     cartInfo: CartInfo;
@@ -41,6 +43,8 @@ export function ProductInfoClient({
     name,
     sku,
     price,
+    salesUnit,
+    orderStep = 1,
     currencyCode,
     brandName,
     cartInfo: initialCartInfo,
@@ -51,7 +55,8 @@ export function ProductInfoClient({
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
     const [showOneClickModal, setShowOneClickModal] = useState(false);
-    const [selectedQuantity, setSelectedQuantity] = useState(1);
+    const [selectedQuantity, setSelectedQuantity] = useState(orderStep);
+    const unit = salesUnit || 'шт.';
 
     const isPriceOnRequest = isRequestPrice(price);
     const primaryActionLabel = isPriceOnRequest ? 'Добавить в заявку' : 'Добавить в корзину';
@@ -147,8 +152,8 @@ export function ProductInfoClient({
         });
     };
 
-    const increaseSelectedQuantity = () => setSelectedQuantity((value) => value + 1);
-    const decreaseSelectedQuantity = () => setSelectedQuantity((value) => Math.max(1, value - 1));
+    const increaseSelectedQuantity = () => setSelectedQuantity((value) => value + orderStep);
+    const decreaseSelectedQuantity = () => setSelectedQuantity((value) => Math.max(orderStep, value - orderStep));
 
     const handleOneClickBuy = (quantity: number) => {
         if (!user) {
@@ -194,15 +199,20 @@ export function ProductInfoClient({
                         <span className="break-words text-[34px] font-semibold leading-none tracking-[-0.01em] text-[var(--ink)]">
                             {formatProductPrice(price, currencyCode)}
                         </span>
-                        {!isPriceOnRequest && <span className="text-sm text-[var(--muted)]">за шт., с НДС 22%</span>}
+                        {!isPriceOnRequest && <span className="text-sm text-[var(--muted)]">за {unit}, с НДС 22%</span>}
                     </div>
 
+                    {(orderStep > 1 || isPriceOnRequest) && (
+                        <p className="m-0 text-sm text-[var(--muted)]">
+                            {orderStep > 1 ? <>Шаг заказа — <strong>{orderStep} {unit}</strong></> : <>Единица заказа — {unit}</>}
+                        </p>
+                    )}
                     {!isActive ? (
                         <p className="m-0 text-sm font-medium text-[#B42318]">Товар снят с продажи</p>
                     ) : (
                         !isAvailable && (
                             <p className="m-0 text-sm text-[var(--muted)]">
-                                Нет в наличии у поставщика — можно оформить под заказ, менеджер уточнит сроки.
+                                Доступно под заказ. Менеджер уточнит сроки поставки.
                             </p>
                         )
                     )}
@@ -217,7 +227,7 @@ export function ProductInfoClient({
                                 type="button"
                                 onClick={() =>
                                     isCurrentlyInCart
-                                        ? handleQuantityChange(currentItemQuantity - 1)
+                                        ? handleQuantityChange(currentItemQuantity - orderStep)
                                         : decreaseSelectedQuantity()
                                 }
                                 disabled={isPending}
@@ -231,7 +241,7 @@ export function ProductInfoClient({
                                 type="button"
                                 onClick={() =>
                                     isCurrentlyInCart
-                                        ? handleQuantityChange(currentItemQuantity + 1)
+                                        ? handleQuantityChange(currentItemQuantity + orderStep)
                                         : increaseSelectedQuantity()
                                 }
                                 disabled={isPending}
@@ -273,7 +283,7 @@ export function ProductInfoClient({
 
                     {showSum && (
                         <div className="flex flex-wrap justify-between gap-2 border-t border-[#EDF0F3] pt-3.5 text-sm">
-                            <span className="text-[var(--muted)]">Сумма за {quantityControlValue} шт.</span>
+                            <span className="text-[var(--muted)]">Сумма за {quantityControlValue} {unit}</span>
                             <span className="font-semibold">{formatProductPrice(numericPrice * quantityControlValue, currencyCode)}</span>
                         </div>
                     )}
@@ -290,6 +300,9 @@ export function ProductInfoClient({
                 isOpen={showOneClickModal}
                 onClose={() => setShowOneClickModal(false)}
                 productName={name}
+                orderStep={orderStep}
+                unit={unit}
+                initialQuantity={quantityControlValue}
                 onOneClickBuy={handleOneClickBuy}
                 loading={isPending}
                 title={secondaryActionLabel}

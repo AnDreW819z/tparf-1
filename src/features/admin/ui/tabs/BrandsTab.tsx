@@ -52,7 +52,7 @@ export function BrandsTab() {
 					title="Бренды"
 					count={availableBrands.length}
 					actions={
-						editingBrandId ? (
+						admin && editingBrandId ? (
 							<Btn onClick={resetBrandEditor}>
 								<Plus size={15} aria-hidden="true" />
 								Новый бренд
@@ -145,6 +145,12 @@ export function BrandsTab() {
 				)}
 			</Panel>
 
+			{!admin && !editingBrandId ? (
+				<Panel>
+					<PanelHeader title="Данные бренда" />
+					<Empty>Выберите свой бренд в списке, чтобы изменить название, описание или логотип.</Empty>
+				</Panel>
+			) : (
 			<Panel className="lg:sticky lg:top-4">
 				<PanelHeader title={editingBrandId ? 'Бренд' : 'Новый бренд'} />
 				<div className="space-y-4 px-5 py-4">
@@ -201,6 +207,7 @@ export function BrandsTab() {
 					)}
 				</EditorActions>
 			</Panel>
+			)}
 		</SplitLayout>
 	);
 }

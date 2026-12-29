@@ -10,6 +10,7 @@ interface NewsSectionProps {
 
 function formatDate(value: string) {
     return new Intl.DateTimeFormat('ru-RU', {
+        timeZone: 'Europe/Moscow',
         dateStyle: 'medium',
     }).format(new Date(value));
 }

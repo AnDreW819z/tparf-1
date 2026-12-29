@@ -14,6 +14,7 @@ export type OrderItem = {
     productName: string | null;
     quantity: number;
     unitPrice: number;
+    salesUnit?: string | null;
     totalPrice: number;
     currencyCode: string;
     brandId: string;

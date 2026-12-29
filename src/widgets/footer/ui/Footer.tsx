@@ -34,7 +34,7 @@ export function Footer() {
                     </div>
 
                     <nav aria-label="Каталог" className={s.column}>
-                        <span className={s.title}>Каталог</span>
+                        <Link href="/catalog" className={`${s.title} self-start hover:text-white hover:underline`}>Каталог</Link>
                         {catalogLinks.map((link) => (
                             <Link key={link.href} href={link.href} className={s.link}>
                                 {link.label}

@@ -104,11 +104,11 @@ export default function OrderItem({ order }: OrderItemProps) {
                                             {item.brandName && <span className="text-[var(--muted)]"> · {item.brandName}</span>}
                                         </td>
                                         <td className="whitespace-nowrap border-b border-[#F2F4F7] px-3 py-2.5 text-right">
-                                            {item.quantity} шт.
+                                            {item.quantity} {item.salesUnit || 'шт.'}
                                         </td>
                                         <td className="whitespace-nowrap border-b border-[#F2F4F7] py-2.5 pl-3 text-right">
                                             {isRequestPrice(item.unitPrice)
-                                                ? 'уточняется'
+                                                ? 'по запросу'
                                                 : formatProductPrice(item.totalPrice, item.currencyCode)}
                                         </td>
                                     </tr>

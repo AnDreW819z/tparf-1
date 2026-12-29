@@ -95,6 +95,8 @@ export type Product = {
 	characteristics: Record<string, unknown>;
 	characteristicItems: ProductCharacteristic[];
 	stockQuantity: number;
+	orderStep?: number;
+	salesUnit?: string | null;
 	isActive: boolean;
 	createdAt: string;
 };
@@ -115,6 +117,7 @@ export type OrderItem = {
 	productName: string | null;
 	quantity: number;
 	unitPrice: number;
+	salesUnit?: string | null;
 	totalPrice: number;
 	currencyCode: string | null;
 	brandId: string | null;
@@ -278,6 +281,8 @@ export type SaveProductPayload = {
 	price: number;
 	currencyId: string;
 	stockQuantity: number;
+	orderStep?: number;
+	salesUnit?: string | null;
 	isActive: boolean;
 	categoryIds: string[];
 };

@@ -22,8 +22,10 @@
   --line: #DDE2E8;
   --surface: #F5F7FA;
   --page-bg: #E6EAF0;
-  --sheet-width: min(1106px, calc(100vw - 70px));
-  --sheet-left: calc(50vw - min(553px, 50vw - 35px));
+  --sheet-gutter: clamp(24px, 3vw, 64px);
+  --sheet-width: min(1440px, calc(100% - 2 * var(--sheet-gutter)));
+  --sheet-fold: 15px;
+  --sheet-panel-width: calc(var(--sheet-width) + 2 * var(--sheet-fold));
 
   --font-display: 'IBM Plex Sans', system-ui, sans-serif;
   --font-body: 'IBM Plex Sans', system-ui, sans-serif;
@@ -68,7 +70,7 @@ body {
   z-index: 3;
   box-sizing: border-box;
   width: var(--sheet-width);
-  margin: -22px 0 0 var(--sheet-left);
+  margin: -22px auto 0;
   min-height: 70vh;
   padding: 22px 0 56px;
   background: #ffffff;
