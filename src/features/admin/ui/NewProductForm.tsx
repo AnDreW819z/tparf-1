@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Circle, ImageIcon, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-    createProduct, getBrands, getCategories, getCurrencies, getProduct, updateProduct,
+    createProduct, getBrands, getCategoryManagement, categoriesForBrand, getCurrencies, getProduct, updateProduct,
     saveProductCharacteristic, saveProductDescription, saveProductImage,
     type PagedResult, type Product, type SaveProductPayload,
 } from '@/features/admin/api';
@@ -68,8 +68,8 @@ export function NewProductForm({ allowedBrandIds, initialCategoryId, initialBran
         let cancelled = false;
         async function start() {
             try {
-                const [allBrands, categories, currencies] = await Promise.all([
-                    allPages(getBrands), getCategories(), allPages(getCurrencies),
+                const [allBrands, { categories, rootsByBrand }, currencies] = await Promise.all([
+                    allPages(getBrands), getCategoryManagement(), allPages(getCurrencies),
                 ]);
                 if (cancelled) return;
                 const brands = allBrands.filter((brand) => !allowedBrandIds || allowedBrandIds.includes(brand.id))
@@ -79,7 +79,7 @@ export function NewProductForm({ allowedBrandIds, initialCategoryId, initialBran
                         : 'Для создания товара нужны категории и валюта. Проверьте справочники.');
                     return;
                 }
-                const catalog = { brands, categories, currencies };
+                const catalog = { brands, categories, rootsByBrand, currencies };
                 let source: Product | undefined;
                 if (templateId) {
                     try {
@@ -132,8 +132,9 @@ function Editor({ catalog, initial, allowedBrandIds, notice }: { catalog: Catalo
     const [failure, setFailure] = useState('');
     const [createdId, setCreatedId] = useState('');
     const [hint, setHint] = useState(notice);
-    const { brands, categories, currencies } = catalog;
+    const { brands, currencies, rootsByBrand } = catalog;
     const { name, sku, brandId, currencyId, categoryIds, byRequest, price, stock, salesUnit, orderStep, photos, photoUrl, descriptions, specs } = draft;
+    const categories = categoriesForBrand(catalog.categories, rootsByBrand, brandId);
     const currency = currencies.find((item) => item.id === currencyId);
     const brand = brands.find((item) => item.id === brandId);
     const { errors, amount, specIndex } = checkDraft(draft, catalog);
@@ -245,7 +246,7 @@ function Editor({ catalog, initial, allowedBrandIds, notice }: { catalog: Catalo
                         </InputGroup>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <InputGroup id="brand" label="Бренд *" error={visible('brand')}>
-                                <select {...attrs('brand')} required value={brandId} onChange={(e) => change({ brandId: e.target.value })}>
+                                <select {...attrs('brand')} required value={brandId} onChange={(e) => change({ brandId: e.target.value, ...(Object.keys(rootsByBrand).length && { categoryIds: [] }) })}>
                                     {brands.length !== 1 && <option value="">Выберите бренд</option>}
                                     {brands.map((item) => <option key={item.id} value={item.id}>{item.name}{item.isActive === false ? ' (скрыт)' : ''}</option>)}
                                 </select>

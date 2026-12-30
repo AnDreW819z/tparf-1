@@ -546,10 +546,18 @@ export async function deleteAllBrands() {
 	});
 }
 
-export async function getCategories() {
-	const { data } = await api.get<Category[]>('categories', {
-	});
+export type CategoryManagement = { categories: Category[]; rootsByBrand: Record<string, string> };
+
+export async function getCategoryManagement() {
+	const { data } = await api.get<CategoryManagement>('categories/management');
 	return data;
+}
+
+export function categoriesForBrand(categories: Category[], rootsByBrand: Record<string, string>, brandId: string) {
+	if (!brandId || !Object.keys(rootsByBrand).length) return categories;
+	const root = rootsByBrand[brandId];
+	const reserved = new Set(Object.values(rootsByBrand));
+	return categories.filter((item) => root ? item.id === root : !reserved.has(item.id));
 }
 
 export async function createCategory(payload: SaveCategoryPayload) {

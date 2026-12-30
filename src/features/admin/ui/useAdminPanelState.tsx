@@ -40,7 +40,7 @@ import {
 	downloadReport,
 	getAdminUsers,
 	getBrands,
-	getCategories,
+	getCategoryManagement,
 	getCurrencies,
 	getDashboard,
 	getEmailHistory,
@@ -126,7 +126,7 @@ import {
 export function useAdminPanelState(user: AuthenticatedUser, initialTab?: string, initialProductId?: string) {
 	const admin = isAdministrator(user);
 	const [activeTab, setActiveTab] = useState<AdminTab>(
-		!admin || initialTab === 'products' ? 'products' : initialTab === 'categories' ? 'categories' : 'dashboard',
+		initialTab === 'categories' ? 'categories' : !admin || initialTab === 'products' ? 'products' : 'dashboard',
 	);
 	const [initializing, setInitializing] = useState(true);
 	const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -139,6 +139,8 @@ export function useAdminPanelState(user: AuthenticatedUser, initialTab?: string,
 	const [brandsPage, setBrandsPage] = useState<PagedResult<Brand> | null>(null);
 	const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
 	const [categories, setCategories] = useState<Category[]>([]);
+	const [rootsByBrand, setRootsByBrand] = useState<Record<string, string>>({});
+	const canCreateCategories = admin || categories.some((root) => Object.values(rootsByBrand).includes(root.id));
 	const [currenciesPage, setCurrenciesPage] = useState<PagedResult<Currency> | null>(null);
 	const [templates, setTemplates] = useState<NotificationTemplate[]>([]);
 	const [emailHistory, setEmailHistory] = useState<PagedResult<EmailLog> | null>(null);
@@ -239,13 +241,13 @@ export function useAdminPanelState(user: AuthenticatedUser, initialTab?: string,
 				{ key: 'products', label: 'Товары', icon: <Boxes size={16} /> },
 				{ key: 'brands', label: 'Бренды', icon: <Tags size={16} /> },
 				admin ? { key: 'news', label: 'Новости', icon: <Newspaper size={16} /> } : null,
-				admin ? { key: 'categories', label: 'Категории', icon: <FolderTree size={16} /> } : null,
+				canCreateCategories ? { key: 'categories', label: 'Категории', icon: <FolderTree size={16} /> } : null,
 				admin ? { key: 'orders', label: 'Заказы', icon: <ShoppingCart size={16} /> } : null,
 				admin ? { key: 'currencies', label: 'Валюты', icon: <Coins size={16} /> } : null,
 				admin ? { key: 'notifications', label: 'Уведомления', icon: <Bell size={16} /> } : null,
 				admin ? { key: 'imports', label: 'Импорт', icon: <UploadCloud size={16} /> } : null,
 			].filter(Boolean) as { key: AdminTab; label: string; icon: React.ReactNode }[],
-		[admin],
+		[admin, canCreateCategories],
 	);
 
 	async function runAction(label: string, action: () => Promise<void>, successText?: string) {
@@ -344,8 +346,12 @@ export function useAdminPanelState(user: AuthenticatedUser, initialTab?: string,
 	}
 
 	async function loadCategoriesData() {
-		const tree = await getCategories();
+		const { categories: tree, rootsByBrand: roots } = await getCategoryManagement();
 		setCategories(tree);
+		setRootsByBrand(roots);
+		if (!admin && !tree.some((root) => Object.values(roots).includes(root.id))) {
+			setActiveTab((tab) => tab === 'categories' ? 'products' : tab);
+		}
 	}
 
 	async function loadCurrenciesData() {
@@ -1140,6 +1146,8 @@ export function useAdminPanelState(user: AuthenticatedUser, initialTab?: string,
 		newsItems,
 		setNewsItems,
 		categories,
+		rootsByBrand,
+		canCreateCategories,
 		setCategories,
 		currenciesPage,
 		setCurrenciesPage,

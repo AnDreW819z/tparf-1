@@ -1,8 +1,9 @@
+import { categoriesForBrand } from '@/features/admin/api';
 import type { Brand, Category, Currency, Product, SaveCharacteristicPayload, SaveDescriptionPayload } from '@/features/admin/api';
 
 export type Spec = Omit<SaveCharacteristicPayload, 'sortOrder'>;
 export type Description = Omit<SaveDescriptionPayload, 'sortOrder'>;
-export type Catalog = { brands: Brand[]; categories: Category[]; currencies: Currency[] };
+export type Catalog = { brands: Brand[]; categories: Category[]; rootsByBrand: Record<string, string>; currencies: Currency[] };
 export type Draft = {
     name: string;
     sku: string;
@@ -30,9 +31,10 @@ function hasCategory(tree: Category[], id: string): boolean {
 }
 
 export function prepareDraft(catalog: Catalog, brand?: string, category?: string, source?: Product): Draft {
-    const { currencies, brands, categories } = catalog;
+    const { currencies, brands } = catalog;
     const base = currencies.find((c) => c.code === 'RUB') ?? currencies.find((c) => c.isBase) ?? currencies[0];
     const brandId = brands.find((b) => b.id === (source?.brand?.id ?? brand))?.id ?? (brands.length === 1 ? brands[0].id : '');
+    const categories = categoriesForBrand(catalog.categories, catalog.rootsByBrand, brandId);
     const descriptions = source?.descriptions?.slice().sort((a, b) => a.sortOrder - b.sortOrder);
     const specs = source?.characteristicItems?.slice().sort((a, b) => a.sortOrder - b.sortOrder);
     return {

@@ -7,6 +7,7 @@ import { UsersTab } from './tabs/UsersTab';
 import { ProductsTab } from './tabs/ProductsTab';
 import { BrandsTab } from './tabs/BrandsTab';
 import { NewsTab } from './tabs/NewsTab';
+import { BrandCategoriesTab } from './tabs/BrandCategoriesTab';
 import { CategoriesTab } from './tabs/CategoriesTab';
 import { OrdersTab } from './tabs/OrdersTab';
 import { CurrenciesTab } from './tabs/CurrenciesTab';
@@ -99,7 +100,7 @@ export function AdminPageClient({ user, initialTab, initialProductId }: { user: 
 					{activeTab === 'products' && <ProductsTab />}
 					{activeTab === 'brands' && <BrandsTab />}
 					{activeTab === 'news' && admin && <NewsTab />}
-					{activeTab === 'categories' && admin && <CategoriesTab />}
+					{activeTab === 'categories' && state.canCreateCategories && (admin ? <CategoriesTab /> : <BrandCategoriesTab />)}
 					{activeTab === 'orders' && admin && <OrdersTab />}
 					{activeTab === 'currencies' && admin && <CurrenciesTab />}
 					{activeTab === 'notifications' && admin && <NotificationsTab />}

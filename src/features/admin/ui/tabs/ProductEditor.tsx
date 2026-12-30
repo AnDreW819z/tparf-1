@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Copy, ExternalLink, FileText, Images, ListChecks, Package, Trash2 } from 'lucide-react';
+import { categoriesForBrand } from '@/features/admin/api';
 import type { Product, SaveProductPayload } from '@/features/admin/api';
 import { ProductCategoryPicker } from '../ProductCategoryPicker';
 import { parsePrice, salesUnits } from '../newProduct';
@@ -42,7 +43,7 @@ function hasChanges(form: SaveProductPayload, product: Product) {
 
 function ProductFields({ product, changed, cancel }: { product: Product; changed: boolean; cancel: () => void }) {
 	const {
-		productForm: form, setProductForm, busyAction, categories, availableBrands, currenciesPage,
+		productForm: form, setProductForm, busyAction, categories, rootsByBrand, availableBrands, currenciesPage,
 		handleSaveProduct, handleDeleteProduct,
 	} = useAdminPanel();
 	const [submitted, setSubmitted] = useState(false);
@@ -83,7 +84,7 @@ function ProductFields({ product, changed, cancel }: { product: Product; changed
 						{submitted && invalidName && <span role="alert" className="text-sm text-red-800">Укажите название товара.</span>}
 					</Field>
 					<Field label="Бренд">
-						<select required className={input} value={form.brandId} onChange={(event) => update({ brandId: event.target.value })}>
+						<select required className={input} value={form.brandId} onChange={(event) => update({ brandId: event.target.value, ...(Object.keys(rootsByBrand).length && { categoryIds: [] }) })}>
 							{!availableBrands.some((brand) => brand.id === product.brand.id) &&
 								<option value={product.brand.id}>{product.brand.name}</option>}
 							{availableBrands.map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}
@@ -94,7 +95,7 @@ function ProductFields({ product, changed, cancel }: { product: Product; changed
 							onChange={(event) => update({ sku: event.target.value })} />
 					</Field>
 					<div className="min-w-0 sm:col-span-2">
-						<ProductCategoryPicker inputId="edit-categories" categories={categories}
+						<ProductCategoryPicker inputId="edit-categories" categories={categoriesForBrand(categories, rootsByBrand, form.brandId)}
 							selectedIds={form.categoryIds} onChange={(categoryIds) => update({ categoryIds })}
 							error={submitted && invalidCategory ? 'Выберите хотя бы одну категорию.' : undefined} />
 					</div>

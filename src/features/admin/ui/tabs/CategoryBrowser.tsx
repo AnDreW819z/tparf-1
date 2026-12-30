@@ -16,12 +16,13 @@ type BrowserProps = {
 	expanded: Set<string>;
 	onExpand: (ids: Set<string>) => void;
 	onCreate: (parent?: CategoryRow) => void;
-	onEdit: (row: CategoryRow) => void;
+	onEdit?: (row: CategoryRow) => void;
+	parentId?: string;
 };
 
-export function CategoryBrowser({ rows, expanded, onExpand, onCreate, onEdit }: BrowserProps) {
+export function CategoryBrowser({ rows, expanded, onExpand, onCreate, onEdit, parentId }: BrowserProps) {
 	const {
-		editingCategoryId, busyAction, selectedCategoryIds, setSelectedCategoryIds,
+		admin, editingCategoryId, busyAction, selectedCategoryIds, setSelectedCategoryIds,
 		toggleSelected, handleBulkCategories,
 	} = useAdminPanel();
 	const [query, setQuery] = useState('');
@@ -59,7 +60,7 @@ export function CategoryBrowser({ rows, expanded, onExpand, onCreate, onEdit }: 
 			<PanelHeader
 				title="Категории"
 				count={rows.length}
-				actions={
+				actions={admin &&
 					<Btn variant="primary" onClick={() => onCreate()}>
 						<Plus size={16} aria-hidden />Новая категория
 					</Btn>
@@ -75,29 +76,31 @@ export function CategoryBrowser({ rows, expanded, onExpand, onCreate, onEdit }: 
 							value={query} onChange={(event) => { setQuery(event.target.value); setLimit(PAGE_SIZE); }}
 						/>
 					</label>
-					<select
+					{admin && <select
 						className={`${fieldClass} sm:w-auto`} aria-label="Статус категории" value={status}
 						onChange={(event) => { setStatus(event.target.value); setLimit(PAGE_SIZE); }}
 					>
 						<option value="all">Все статусы</option>
 						<option value="active">Активные</option>
 						<option value="hidden">Скрытые</option>
-					</select>
+					</select>}
 				</div>
 				<p className="text-[13px] leading-5 text-[var(--muted)]">
-					Нажмите на название, чтобы изменить категорию, или на «+», чтобы добавить подкатегорию.
+					{admin
+						? 'Нажмите на название, чтобы изменить категорию, или на «+», чтобы добавить подкатегорию.'
+						: 'Выберите раздел по названию или нажмите на папку с плюсом, чтобы добавить в него подкатегорию.'}
 				</p>
 			</div>
 
-			<BulkBar count={selected.size} onClear={() => setSelectedCategoryIds([])}>
+			{admin && <BulkBar count={selected.size} onClear={() => setSelectedCategoryIds([])}>
 				<Btn onClick={() => void handleBulkCategories('activate')} loading={busyAction === 'bulk-categories-activate'}>Показать</Btn>
 				<Btn onClick={() => void handleBulkCategories('deactivate')} loading={busyAction === 'bulk-categories-deactivate'}>Скрыть</Btn>
 				{selectedCount < selected.size && (
 					<span className="w-full text-xs text-[#944104]">Вне результатов поиска выбрано ещё {selected.size - selectedCount}</span>
 				)}
-			</BulkBar>
+			</BulkBar>}
 
-			{results.length > 0 && (
+			{admin && results.length > 0 && (
 				<div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-[13px] sm:px-5">
 					<label className="flex min-h-7 cursor-pointer items-center gap-2">
 						<input
@@ -133,13 +136,13 @@ export function CategoryBrowser({ rows, expanded, onExpand, onCreate, onEdit }: 
 				{visible.map((row) => {
 					const open = expanded.has(row.id);
 					const hasChildren = Boolean(row.children?.length);
-					const editing = row.id === editingCategoryId;
+					const editing = row.id === (admin ? editingCategoryId : parentId);
 					const choosing = selected.has(row.id);
 					return (
 						<li key={row.id} className={`flex items-center gap-1 border-t border-[var(--line)] px-2 py-1.5 sm:px-4 ${editing || choosing ? 'bg-[#EEF3FA]' : 'hover:bg-[#F7F9FB]'}`}>
-							<label className="grid min-h-9 w-6 shrink-0 cursor-pointer place-items-center">
+							{admin && <label className="grid min-h-9 w-6 shrink-0 cursor-pointer place-items-center">
 								<RowCheck label={`Выбрать ${row.name}`} checked={choosing} onChange={() => toggleSelected(selectedCategoryIds, row.id, setSelectedCategoryIds)} />
-							</label>
+							</label>}
 
 							{!filtering && (
 								<div className="shrink-0" style={{ paddingLeft: `min(${row.parents.length * 14}px, 5vw)` }}>
@@ -156,8 +159,8 @@ export function CategoryBrowser({ rows, expanded, onExpand, onCreate, onEdit }: 
 							)}
 
 							<button
-								type="button" onClick={() => onEdit(row)} aria-current={editing ? 'true' : undefined}
-								aria-label={`Изменить ${row.parentPath ? row.parentPath + ' / ' : ''}${row.name}`}
+								type="button" onClick={() => onEdit ? onEdit(row) : onCreate(row)} aria-current={editing ? 'true' : undefined}
+								aria-label={`${admin ? 'Изменить' : 'Выбрать раздел'} ${row.parentPath ? row.parentPath + ' / ' : ''}${row.name}`}
 								className="group flex min-h-10 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 py-1 text-left text-sm hover:text-[var(--blue-accent)]"
 							>
 								<span className="min-w-0 basis-full [overflow-wrap:anywhere] sm:flex-1">
@@ -173,7 +176,7 @@ export function CategoryBrowser({ rows, expanded, onExpand, onCreate, onEdit }: 
 								) : row.parents.some((parent) => !parent.isActive) ? (
 									<Pill tone="amber">Раздел скрыт</Pill>
 								) : <Pill tone="green">Активна</Pill>}
-								<Pencil size={14} className="hidden text-[var(--muted)] group-hover:text-[var(--blue-accent)] sm:block" aria-hidden />
+								{admin && <Pencil size={14} className="hidden text-[var(--muted)] group-hover:text-[var(--blue-accent)] sm:block" aria-hidden />}
 							</button>
 
 							<button
@@ -190,7 +193,7 @@ export function CategoryBrowser({ rows, expanded, onExpand, onCreate, onEdit }: 
 				)}
 			</ul>
 
-			{rows.length > 0 && (
+			{admin && rows.length > 0 && (
 				<details className="border-t border-[var(--line)] px-5 py-3 text-[13px] text-[var(--muted)]">
 					<summary className="cursor-pointer">Удаление всего каталога категорий</summary>
 					<p className="my-2">Удалятся все категории и их связи с товарами, включая скрытые и невыбранные категории.</p>
